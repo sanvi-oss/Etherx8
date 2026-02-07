@@ -65,6 +65,65 @@ const TemplateLibrary = ({ onClose }) => {
             elements: []
           }
         ]
+      },
+      {
+        id: 'product-launch',
+        name: 'Product Launch',
+        description: 'Exciting presentation for new product announcements',
+        slides: [
+          {
+            id: 1,
+            title: 'Product Launch',
+            content: 'Introducing our latest innovation',
+            background: '#DC2626',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Features & Benefits',
+            content: 'What makes this product special',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Market Impact',
+            content: 'How this changes the industry',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      },
+      {
+        id: 'team-meeting',
+        name: 'Team Meeting',
+        description: 'Structured agenda for team meetings and updates',
+        slides: [
+          {
+            id: 1,
+            title: 'Team Meeting Agenda',
+            content: 'Weekly team updates and discussions',
+            background: '#2563EB',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Progress Updates',
+            content: 'Current project status and milestones',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
       }
     ],
     education: [
@@ -87,6 +146,74 @@ const TemplateLibrary = ({ onClose }) => {
             title: 'Learning Objectives',
             content: 'What you will learn in this session',
             background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      },
+      {
+        id: 'workshop',
+        name: 'Workshop Presentation',
+        description: 'Interactive workshop session template',
+        slides: [
+          {
+            id: 1,
+            title: 'Workshop Overview',
+            content: 'Hands-on learning session',
+            background: '#10B981',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Activities',
+            content: 'Interactive exercises and discussions',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Key Takeaways',
+            content: 'What participants will learn',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      },
+      {
+        id: 'research-presentation',
+        name: 'Research Presentation',
+        description: 'Academic research findings template',
+        slides: [
+          {
+            id: 1,
+            title: 'Research Title',
+            content: 'Presenting our findings',
+            background: '#6366F1',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Methodology',
+            content: 'Research approach and methods used',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Results',
+            content: 'Key findings and conclusions',
+            background: '#F3F4F6',
             textColor: '#1F2937',
             layout: 'title-content',
             elements: []
@@ -119,6 +246,180 @@ const TemplateLibrary = ({ onClose }) => {
             elements: []
           }
         ]
+      },
+      {
+        id: 'art-showcase',
+        name: 'Art Showcase',
+        description: 'Gallery-style presentation for artistic works',
+        slides: [
+          {
+            id: 1,
+            title: 'Art Exhibition',
+            content: 'Exploring creative expressions',
+            background: '#8B5CF6',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Featured Pieces',
+            content: 'Highlights from the collection',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Artist Statement',
+            content: 'The inspiration behind the work',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      },
+      {
+        id: 'design-pitch',
+        name: 'Design Pitch',
+        description: 'Creative design proposal presentation',
+        slides: [
+          {
+            id: 1,
+            title: 'Design Concept',
+            content: 'Innovative design solutions',
+            background: '#F59E0B',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Design Process',
+            content: 'From concept to creation',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Final Design',
+            content: 'The complete creative vision',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      }
+    ],
+    marketing: [
+      {
+        id: 'social-media-campaign',
+        name: 'Social Media Campaign',
+        description: 'Engaging social media strategy presentation',
+        slides: [
+          {
+            id: 1,
+            title: 'Campaign Overview',
+            content: 'Building brand awareness online',
+            background: '#3B82F6',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Target Audience',
+            content: 'Who we want to reach',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Content Strategy',
+            content: 'Planning engaging posts and stories',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      },
+      {
+        id: 'brand-identity',
+        name: 'Brand Identity',
+        description: 'Comprehensive brand identity presentation',
+        slides: [
+          {
+            id: 1,
+            title: 'Brand Story',
+            content: 'The heart of our brand',
+            background: '#EF4444',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Visual Identity',
+            content: 'Colors, fonts, and imagery',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Brand Guidelines',
+            content: 'How to use our brand elements',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
+      }
+    ],
+    personal: [
+      {
+        id: 'personal-resume',
+        name: 'Personal Resume',
+        description: 'Professional personal resume presentation',
+        slides: [
+          {
+            id: 1,
+            title: 'Professional Profile',
+            content: 'My career journey',
+            background: '#10B981',
+            textColor: '#FFFFFF',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 2,
+            title: 'Experience',
+            content: 'Key roles and achievements',
+            background: '#FFFFFF',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          },
+          {
+            id: 3,
+            title: 'Skills & Education',
+            content: 'What I bring to the table',
+            background: '#F3F4F6',
+            textColor: '#1F2937',
+            layout: 'title-content',
+            elements: []
+          }
+        ]
       }
     ]
   };
@@ -126,7 +427,9 @@ const TemplateLibrary = ({ onClose }) => {
   const categories = [
     { id: 'business', name: 'Business', icon: '💼' },
     { id: 'education', name: 'Education', icon: '🎓' },
-    { id: 'creative', name: 'Creative', icon: '🎨' }
+    { id: 'creative', name: 'Creative', icon: '🎨' },
+    { id: 'marketing', name: 'Marketing', icon: '📢' },
+    { id: 'personal', name: 'Personal', icon: '👤' }
   ];
 
   const handleUseTemplate = (template) => {

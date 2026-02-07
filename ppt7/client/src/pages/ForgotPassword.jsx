@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import otpService from '../services/otpService';
+import api from '../utils/api';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -72,20 +73,29 @@ const ForgotPassword = () => {
     setLoading(true);
     setError('');
     
-    // Update password in local storage (simulated)
+    // Call backend API to reset password
     try {
-      const users = JSON.parse(localStorage.getItem('users') || '[]');
-      const userIndex = users.findIndex(u => u.email === email);
+      const storedOTP = localStorage.getItem(`otp_${email}`);
       
-      if (userIndex !== -1) {
-        users[userIndex].password = newPassword;
-        localStorage.setItem('users', JSON.stringify(users));
-        setStep('success');
-      } else {
-        setError('User not found');
+      if (!storedOTP) {
+        setError('OTP expired or not verified. Please start the process again.');
+        setLoading(false);
+        return;
       }
+
+      const response = await api.post('/auth/reset-password', {
+        email,
+        otp: storedOTP,
+        newPassword
+      });
+      
+      // Clear OTP from localStorage
+      localStorage.removeItem(`otp_${email}`);
+      localStorage.removeItem(`otp_expires_${email}`);
+      
+      setStep('success');
     } catch (err) {
-      setError('Failed to reset password. Please try again.');
+      setError(err.response?.data?.message || 'Failed to reset password. Please try again.');
     } finally {
       setLoading(false);
     }

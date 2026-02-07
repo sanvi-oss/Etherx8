@@ -55,16 +55,26 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
   // Global keyboard listener for Enter key to add new slide
   useEffect(() => {
     const handleKeyDown = (e) => {
+      // Only handle Enter key, don't interfere with other keys
+      if (e.key !== 'Enter') return;
+      
       // Check if Enter is pressed and not inside editable content
       const isInEditableContent = e.target.contentEditable === 'true' || 
                                  e.target.tagName === 'INPUT' || 
                                  e.target.tagName === 'TEXTAREA' ||
                                  e.target.closest('[contenteditable="true"]');
       
-      if (e.key === 'Enter' && !isInEditableContent) {
+      if (!isInEditableContent) {
         e.preventDefault();
-        console.log('Enter pressed - adding new slide');
-        addSlide('title-content'); // Direct call to addSlide
+        console.log('Enter pressed - deselecting and adding new slide');
+        // Clear selection first
+        setSelectedElement(null);
+        setIsDragging(false);
+        setIsResizing(false);
+        // Then add new slide
+        setTimeout(() => {
+          addSlide('title-content');
+        }, 0);
       }
     };
 
@@ -98,38 +108,38 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
 
         switch (resizeHandle) {
           case 'nw':
-            newW = Math.max(20, resizeStart.width - deltaX);
-            newH = Math.max(20, resizeStart.height - deltaY);
-            newX = Math.max(0, resizeStart.elX + deltaX);
-            newY = Math.max(0, resizeStart.elY + deltaY);
+            newW = Math.max(30, resizeStart.width - deltaX);
+            newH = Math.max(30, resizeStart.height - deltaY);
+            newX = resizeStart.elX + (resizeStart.width - newW);
+            newY = resizeStart.elY + (resizeStart.height - newH);
             break;
           case 'ne':
-            newW = Math.max(20, resizeStart.width + deltaX);
-            newH = Math.max(20, resizeStart.height - deltaY);
-            newY = Math.max(0, resizeStart.elY + deltaY);
+            newW = Math.max(30, resizeStart.width + deltaX);
+            newH = Math.max(30, resizeStart.height - deltaY);
+            newY = resizeStart.elY + (resizeStart.height - newH);
             break;
           case 'sw':
-            newW = Math.max(20, resizeStart.width - deltaX);
-            newH = Math.max(20, resizeStart.height + deltaY);
-            newX = Math.max(0, resizeStart.elX + deltaX);
+            newW = Math.max(30, resizeStart.width - deltaX);
+            newH = Math.max(30, resizeStart.height + deltaY);
+            newX = resizeStart.elX + (resizeStart.width - newW);
             break;
           case 'se':
-            newW = Math.max(20, resizeStart.width + deltaX);
-            newH = Math.max(20, resizeStart.height + deltaY);
+            newW = Math.max(30, resizeStart.width + deltaX);
+            newH = Math.max(30, resizeStart.height + deltaY);
             break;
           case 'n':
-            newH = Math.max(20, resizeStart.height - deltaY);
-            newY = Math.max(0, resizeStart.elY + deltaY);
+            newH = Math.max(30, resizeStart.height - deltaY);
+            newY = resizeStart.elY + (resizeStart.height - newH);
             break;
           case 's':
-            newH = Math.max(20, resizeStart.height + deltaY);
+            newH = Math.max(30, resizeStart.height + deltaY);
             break;
           case 'w':
-            newW = Math.max(20, resizeStart.width - deltaX);
-            newX = Math.max(0, resizeStart.elX + deltaX);
+            newW = Math.max(30, resizeStart.width - deltaX);
+            newX = resizeStart.elX + (resizeStart.width - newW);
             break;
           case 'e':
-            newW = Math.max(20, resizeStart.width + deltaX);
+            newW = Math.max(30, resizeStart.width + deltaX);
             break;
         }
 
@@ -138,9 +148,13 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
     };
 
     const handleMouseUp = () => {
-      setIsDragging(false);
-      setIsResizing(false);
-      setResizeHandle(null);
+      if (isDragging || isResizing) {
+        setTimeout(() => {
+          setIsDragging(false);
+          setIsResizing(false);
+          setResizeHandle(null);
+        }, 0);
+      }
     };
 
     if (isDragging || isResizing) {
@@ -152,6 +166,17 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
       document.removeEventListener('mouseup', handleMouseUp);
     };
   }, [isDragging, isResizing, resizeHandle, dragOffset, resizeStart, selectedElement, slide.elements]);
+
+  // Click outside to deselect
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (!e.target.closest('.slide-element') && !e.target.closest('[contenteditable="true"]')) {
+        setSelectedElement(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const getAnimationStyle = (target) => {
     if (!animationPreview.active) return { className: '', style: {} };
@@ -186,7 +211,14 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
     setSelectedElement(element.id);
     setIsResizing(true);
     setResizeHandle(handle);
-    setResizeStart({ mouseX, mouseY, width: element.width || 100, height: element.height || 100, elX: element.x || 0, elY: element.y || 0 });
+    setResizeStart({ 
+      mouseX, 
+      mouseY, 
+      width: element.width || 100, 
+      height: element.height || 100, 
+      elX: element.x || 0, 
+      elY: element.y || 0 
+    });
   };
 
   const handleFormatChange = (formatOptions) => {
@@ -197,6 +229,22 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
 
   const applyFormatToSelection = (command, value = null) => {
     const selection = window.getSelection();
+    
+    // Handle text color and highlight color at slide level when no text is selected
+    if ((command === 'foreColor' || command === 'backColor') && (!selection || selection.rangeCount === 0 || !selection.toString())) {
+      // Apply color to the entire slide's text content
+      if (command === 'foreColor') {
+        updateSlide(currentSlide, { textColor: value });
+      } else if (command === 'backColor') {
+        // For highlight, we need to update content with background color
+        const slideContent = slide.content || '';
+        // Wrap content in a span with background color
+        const highlightedContent = `<span style="background-color: ${value}">${slideContent}</span>`;
+        updateSlide(currentSlide, { content: highlightedContent });
+      }
+      return;
+    }
+    
     if (selection.rangeCount === 0) return;
     
     const range = selection.getRangeAt(0);
@@ -205,25 +253,46 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
       ? container.parentElement.closest('[contenteditable="true"]')
       : container.closest('[contenteditable="true"]');
     
-    if (!editableElement) return;
+    if (!editableElement) {
+      // If no editable element found, apply at slide level
+      if (command === 'foreColor') {
+        updateSlide(currentSlide, { textColor: value });
+      }
+      return;
+    }
     
     // Handle alignment
     if (command === 'justifyLeft' || command === 'justifyCenter' || command === 'justifyRight') {
       const alignment = command === 'justifyLeft' ? 'left' : command === 'justifyCenter' ? 'center' : 'right';
-      const currentHTML = editableElement.innerHTML;
-      const wrapper = document.createElement('div');
-      wrapper.style.textAlign = alignment;
-      wrapper.innerHTML = currentHTML;
-      editableElement.innerHTML = wrapper.outerHTML;
+      editableElement.style.textAlign = alignment;
       updateSlide(currentSlide, { [editableElement.dataset.field || 'content']: editableElement.innerHTML });
       return;
     }
     
     const selectedText = range.toString();
     
+    // For toggle formats (bold, italic, underline, strikethrough), use execCommand for reliable toggle behavior
+    if (['bold', 'italic', 'underline', 'strikeThrough'].includes(command)) {
+      // Use execCommand for reliable toggle behavior (like Microsoft PowerPoint)
+      const execCommand = command === 'bold' ? 'bold' : command === 'italic' ? 'italic' : command === 'underline' ? 'underline' : 'strikeThrough';
+      document.execCommand(execCommand);
+      
+      // Save changes
+      updateSlide(currentSlide, { [editableElement.dataset.field || 'content']: editableElement.innerHTML });
+      return;
+    }
+    
     if (!selectedText) {
       if (command === 'fontName') editableElement.style.fontFamily = value;
       if (command === 'fontSize') editableElement.style.fontSize = value + 'px';
+      if (command === 'foreColor') {
+        editableElement.style.color = value;
+        updateSlide(currentSlide, { [editableElement.dataset.field || 'content']: editableElement.innerHTML });
+      }
+      if (command === 'backColor') {
+        editableElement.style.backgroundColor = value;
+        updateSlide(currentSlide, { [editableElement.dataset.field || 'content']: editableElement.innerHTML });
+      }
       return;
     }
     
@@ -246,6 +315,9 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
     newRange.selectNodeContents(span);
     selection.removeAllRanges();
     selection.addRange(newRange);
+    
+    // Save changes to slide
+    updateSlide(currentSlide, { [editableElement.dataset.field || 'content']: editableElement.innerHTML });
   };
 
   const deleteElement = (elementId) => {
@@ -284,10 +356,18 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 suppressContentEditableWarning={true}
                 className="absolute inset-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
                 style={{ color: slide.textColor || '#374151' }}
+                onInput={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                 onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                 onFocus={(e) => {
                   if (e.target.textContent === 'Click to add text') {
                     e.target.innerHTML = '';
+                  }
+                }}
+                onKeyDown={(e) => {
+                  // Allow all normal typing and editing keys including backspace
+                  if (e.key === 'Backspace') {
+                    // Let the default contenteditable behavior work
+                    return;
                   }
                 }}
                 dangerouslySetInnerHTML={{ __html: slide.content || 'Click to add text' }}
@@ -299,26 +379,36 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 <div
                   contentEditable
                   suppressContentEditableWarning={true}
+                  spellCheck={true}
                   className={`absolute top-4 left-4 right-4 h-20 text-4xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center ${getAnimationStyle('title').className}`}
                   style={{ color: slide.textColor || '#1f2937', ...getAnimationStyle('title').style }}
+                  onInput={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add title') {
                       e.target.innerHTML = '';
                     }
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Backspace') return;
+                  }}
                   dangerouslySetInnerHTML={{ __html: slide.title || 'Click to add title' }}
                 />
                 <div
                   contentEditable
                   suppressContentEditableWarning={true}
+                  spellCheck={true}
                   className={`absolute top-28 left-4 right-4 bottom-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 p-4 ${getAnimationStyle('content').className}`}
                   style={{ color: slide.textColor || '#374151', ...getAnimationStyle('content').style }}
+                  onInput={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
                       e.target.innerHTML = '';
                     }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Backspace') return;
                   }}
                   dangerouslySetInnerHTML={{ __html: slide.content || 'Click to add content' }}
                 />
@@ -331,6 +421,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 suppressContentEditableWarning={true}
                 className="absolute inset-4 text-5xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
                 style={{ color: slide.textColor || '#1f2937' }}
+                onInput={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                 onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                 onFocus={(e) => {
                   if (e.target.textContent === 'Click to add title') {
@@ -347,6 +438,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                 suppressContentEditableWarning={true}
                 className="absolute inset-4 text-lg outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
                 style={{ color: slide.textColor || '#374151' }}
+                onInput={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                 onBlur={(e) => updateSlide(currentSlide, { content: e.target.innerHTML })}
                 onFocus={(e) => {
                   if (e.target.textContent === 'Click to add content') {
@@ -364,6 +456,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-4 left-4 right-4 h-16 text-3xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
                   style={{ color: slide.textColor || '#1f2937' }}
+                  onInput={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add title') {
@@ -377,6 +470,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-24 left-4 right-1/2 bottom-4 mr-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
                   style={{ color: slide.textColor || '#374151' }}
+                  onInput={(e) => updateSlide(currentSlide, { leftContent: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { leftContent: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
@@ -390,6 +484,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-24 left-1/2 right-4 bottom-4 ml-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
                   style={{ color: slide.textColor || '#374151' }}
+                  onInput={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
@@ -408,6 +503,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-4 left-4 right-4 h-16 text-3xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
                   style={{ color: slide.textColor || '#1f2937' }}
+                  onInput={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add title') {
@@ -421,6 +517,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-24 left-4 right-1/2 bottom-4 mr-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
                   style={{ color: slide.textColor || '#374151' }}
+                  onInput={(e) => updateSlide(currentSlide, { leftContent: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { leftContent: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
@@ -434,6 +531,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-24 left-1/2 right-4 bottom-4 ml-2 text-base outline-none cursor-text border-2 border-dashed border-gray-300 p-4"
                   style={{ color: slide.textColor || '#374151' }}
+                  onInput={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { rightContent: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add content') {
@@ -452,6 +550,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                   suppressContentEditableWarning={true}
                   className="absolute top-4 left-4 right-4 h-16 text-3xl font-bold text-center outline-none cursor-text border-2 border-dashed border-gray-300 flex items-center justify-center"
                   style={{ color: slide.textColor || '#1f2937' }}
+                  onInput={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onBlur={(e) => updateSlide(currentSlide, { title: e.target.innerHTML })}
                   onFocus={(e) => {
                     if (e.target.textContent === 'Click to add title') {
@@ -531,6 +630,40 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                     }
                   }}
                 >
+                  {selectedElement === element.id && (element.type === 'shape' || element.type === 'icon') && (
+                    <>
+                      <div
+                        className="absolute w-6 h-6 bg-blue-500 rounded-full cursor-move opacity-0 group-hover:opacity-75 hover:opacity-100 flex items-center justify-center text-white text-xs font-bold transition-opacity"
+                        style={{ left: -8, top: -8, zIndex: 100 }}
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          const canvas = document.querySelector('.slide-canvas');
+                          if (!canvas) return;
+                          const rect = canvas.getBoundingClientRect();
+                          const mouseX = e.clientX - rect.left;
+                          const mouseY = e.clientY - rect.top;
+                          setSelectedElement(element.id);
+                          setDragOffset({ x: mouseX - element.x, y: mouseY - element.y });
+                          setIsDragging(true);
+                        }}
+                        title="Drag to move"
+                      >
+                        ⊕
+                      </div>
+
+                      {/* Resize handles for shapes and icons */}
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-nw-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ left: -6, top: -6, zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'nw')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-n-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ left: '50%', top: -6, transform: 'translateX(-50%)', zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'n')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-ne-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ right: -6, top: -6, zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'ne')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-w-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ left: -6, top: '50%', transform: 'translateY(-50%)', zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'w')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-e-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ right: -6, top: '50%', transform: 'translateY(-50%)', zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'e')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-sw-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ left: -6, bottom: -6, zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'sw')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-s-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ left: '50%', bottom: -6, transform: 'translateX(-50%)', zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 's')} title="Resize" />
+                      <div className="absolute w-3 h-3 bg-blue-500 border border-white rounded-full cursor-se-resize opacity-0 group-hover:opacity-100 transition-opacity" style={{ right: -6, bottom: -6, zIndex: 100 }} onMouseDown={(e) => startResize(e, element, 'se')} title="Resize" />
+                    </>
+                  )}
+
                   {element.type === 'textbox' && (
                     <div
                       contentEditable
@@ -540,7 +673,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                       dangerouslySetInnerHTML={{ __html: element.content }}
                       onBlur={(e) => updateElement(element.id, { content: e.target.innerHTML })}
                       onKeyDown={(e) => {
-                        // Handle Enter key for list continuation
+                        // Handle Enter key for list continuation only
                         if (e.key === 'Enter' && !e.ctrlKey) {
                           const selection = window.getSelection();
                           if (selection.rangeCount > 0) {
@@ -550,14 +683,12 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                             const beforeCursor = text.substring(0, cursorPos);
                             const lastLine = beforeCursor.split('\n').pop();
                             
-                            // Check if current line has list formatting
                             const bulletMatch = lastLine.match(/^(\u2022|\d+\.|[A-Z]\.|\u2605|\u2192)\s/);
                             if (bulletMatch) {
                               e.preventDefault();
                               const prefix = bulletMatch[1];
                               let nextPrefix = prefix;
                               
-                              // Generate next list item
                               if (/\d+\./.test(prefix)) {
                                 const num = parseInt(prefix) + 1;
                                 nextPrefix = `${num}.`;
@@ -575,19 +706,12 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                             }
                           }
                         }
-                        
-                        // Prevent canvas shortcuts but allow typing and common editing shortcuts
-                        if (e.ctrlKey || e.metaKey) {
-                          if (!['a', 'c', 'v', 'x', 'z', 'y', 'b', 'i', 'u'].includes(e.key.toLowerCase())) {
-                            e.stopPropagation();
-                          }
-                        }
                       }}
                     />
                   )}
 
                   {element.type === 'shape' && (
-                    <svg className="w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" style={{ pointerEvents: 'none' }}>
                       {element.shapeType === 'rectangle' && (
                         <rect
                           x="0" y="0" width="100" height="100"
@@ -674,10 +798,11 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
 
                   {element.type === 'icon' && (
                     <div
-                      className="w-full h-full flex items-center justify-center pointer-events-none"
+                      className="w-full h-full flex items-center justify-center"
                       style={{
-                        fontSize: element.fontSize || 32,
-                        color: element.color || '#F0A500'
+                        fontSize: `${Math.min(element.width, element.height) * 0.6}px`,
+                        color: element.color || '#F0A500',
+                        pointerEvents: 'none'
                       }}
                     >
                       {element.content || '⭐'}
@@ -929,7 +1054,7 @@ const SlideEditor = ({ onTableSelect, onTableCellSelect, showGridlines = true, s
                           e.stopPropagation();
                           deleteElement(element.id);
                         }}
-                        className="absolute -top-3 -right-3 w-7 h-7 bg-red-500 hover:bg-red-600 text-white text-lg font-medium transition-all duration-200 flex items-center justify-center z-10"
+                        className="absolute -top-3 -right-3 w-7 h-7 bg-red-500 hover:bg-red-600 text-white text-lg font-medium transition-all duration-200 flex items-center justify-center opacity-0 group-hover:opacity-100 z-10"
                         title="Delete element"
                       >
                         ✕

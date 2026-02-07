@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import RenameModal from '../components/RenameModal';
+import TemplateLibrary from '../components/TemplateLibrary';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -33,6 +34,103 @@ const Home = () => {
     5: { id: 5, name: 'Marketing Plan', category: 'Marketing', description: 'Marketing strategy presentation', slides: [
       { id: 1, title: 'Marketing Strategy 2024', content: 'Our comprehensive marketing approach', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
       { id: 2, title: 'Target Audience', content: 'Understanding our customers', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    6: { id: 6, name: 'SWOT Analysis', category: 'Business', description: 'Strategic planning template', slides: [
+      { id: 1, title: 'SWOT Analysis', content: 'Strategic Planning Framework', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Strengths', content: 'Internal positive attributes', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Weaknesses', content: 'Internal challenges to address', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Opportunities', content: 'External favorable conditions', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 5, title: 'Threats', content: 'External challenges to overcome', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    7: { id: 7, name: 'Product Launch', category: 'Business', description: 'New product introduction', slides: [
+      { id: 1, title: 'Product Launch', content: 'Introducing Our New Innovation', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Market Need', content: 'The problem we solve', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Product Features', content: 'Key capabilities and benefits', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Target Market', content: 'Who will love this product', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    8: { id: 8, name: 'Financial Report', category: 'Business', description: 'Quarterly financial results', slides: [
+      { id: 1, title: 'Q4 Financial Report', content: '2024 Financial Performance', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Revenue Overview', content: 'Income statement highlights', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Profit & Loss', content: 'Key financial metrics', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Future Outlook', content: 'Q1 2025 projections', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    9: { id: 9, name: 'Team Meeting', category: 'Business', description: 'Weekly team sync template', slides: [
+      { id: 1, title: 'Team Standup', content: 'Weekly Progress Update', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'What I Did', content: 'Accomplishments this week', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'What I Will Do', content: 'Next week priorities', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Blockers', content: 'Issues needing attention', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    10: { id: 10, name: 'Lesson Plan', category: 'Education', description: 'Structured lesson template', slides: [
+      { id: 1, title: 'Lesson Plan', content: 'Today\'s Learning Objectives', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Introduction', content: 'Hook and background knowledge', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Main Activity', content: 'Core learning content', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Assessment', content: 'Check for understanding', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 5, title: 'Summary', content: 'Key takeaways and next steps', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    11: { id: 11, name: 'Research Paper', category: 'Education', description: 'Academic research presentation', slides: [
+      { id: 1, title: 'Research Title', content: 'Paper Abstract and Overview', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Introduction', content: 'Research question and significance', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Methodology', content: 'Research approach and methods', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Results', content: 'Key findings and data', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 5, title: 'Conclusion', content: 'Implications and future work', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    12: { id: 12, name: 'Thesis Defense', category: 'Education', description: 'Graduate thesis presentation', slides: [
+      { id: 1, title: 'Thesis Defense', content: 'Research Overview and Contributions', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Problem Statement', content: 'Research gap and motivation', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Literature Review', content: 'Related work and background', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Proposed Solution', content: 'Methodology and approach', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 5, title: 'Experimental Results', content: 'Evaluation and findings', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 6, title: 'Conclusion', content: 'Contributions and future work', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    13: { id: 13, name: 'Social Media Strategy', category: 'Marketing', description: 'Digital marketing plan', slides: [
+      { id: 1, title: 'Social Media Strategy', content: '2024 Digital Marketing Plan', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Platform Analysis', content: 'Where our audience is active', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Content Calendar', content: 'Posting schedule and themes', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Engagement Goals', content: 'Metrics and KPIs to track', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    14: { id: 14, name: 'Brand Guidelines', category: 'Marketing', description: 'Brand identity presentation', slides: [
+      { id: 1, title: 'Brand Guidelines', content: 'Our Visual Identity System', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Logo Usage', content: 'Proper logo application rules', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Color Palette', content: 'Brand colors and usage guidelines', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Typography', content: 'Font families and text styling', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 5, title: 'Brand Voice', content: 'Tone and messaging guidelines', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    15: { id: 15, name: 'Campaign Report', category: 'Marketing', description: 'Marketing campaign results', slides: [
+      { id: 1, title: 'Campaign Results', content: 'Q4 Marketing Campaign Performance', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Campaign Overview', content: 'Goals, timeline, and budget', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Key Metrics', content: 'Reach, engagement, and conversions', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Success Stories', content: 'Campaign highlights and wins', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 5, title: 'Lessons Learned', content: 'What worked and what to improve', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    16: { id: 16, name: 'Resume/CV', category: 'Personal', description: 'Professional resume template', slides: [
+      { id: 1, title: 'Professional Resume', content: 'Your Career Summary', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Work Experience', content: 'Professional background and achievements', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Education', content: 'Academic qualifications and certifications', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Skills & Expertise', content: 'Technical and soft skills', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    17: { id: 17, name: 'Portfolio', category: 'Personal', description: 'Creative work showcase', slides: [
+      { id: 1, title: 'Portfolio', content: 'Showcase of My Work', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'About Me', content: 'Background and expertise', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Project Gallery', content: 'Featured work and case studies', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Contact Information', content: 'How to reach me', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    18: { id: 18, name: 'Event Planning', category: 'Personal', description: 'Wedding or event planning', slides: [
+      { id: 1, title: 'Event Planning', content: 'Special Day Timeline and Details', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Venue & Date', content: 'Location and timing details', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Guest List', content: 'Invitations and RSVPs', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Vendor Contacts', content: 'Catering, photography, and services', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    19: { id: 19, name: 'Photo Album', category: 'Creative', description: 'Digital photo presentation', slides: [
+      { id: 1, title: 'Photo Album', content: 'Memorable Moments Collection', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Family Memories', content: 'Cherished family moments', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Travel Adventures', content: 'Journey highlights and destinations', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Special Occasions', content: 'Celebrations and milestones', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
+    ]},
+    20: { id: 20, name: 'Newsletter', category: 'Creative', description: 'Monthly newsletter template', slides: [
+      { id: 1, title: 'Monthly Newsletter', content: 'December 2024 Edition', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 2, title: 'Highlights', content: 'Key updates and announcements', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 3, title: 'Upcoming Events', content: 'Calendar of important dates', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] },
+      { id: 4, title: 'Community Spotlight', content: 'Member stories and features', background: '#ffffff', textColor: '#000000', layout: 'title-content', elements: [] }
     ]}
   };
   
@@ -44,8 +142,26 @@ const Home = () => {
   }, []);
 
   const loadRecentFiles = () => {
+    // Load from recentFiles first
     const recent = JSON.parse(localStorage.getItem('recentFiles') || '[]');
-    setRecentFiles(recent.slice(0, 10));
+    
+    // Also load from savedPresentations
+    const saved = JSON.parse(localStorage.getItem('savedPresentations') || '{}');
+    const savedFiles = Object.values(saved).map(p => ({
+      id: Date.now() + Math.random(),
+      name: p.name + '.pptx',
+      modified: p.timestamp,
+      slides: p.slides,
+      title: p.name
+    }));
+    
+    // Merge and deduplicate by name
+    const allFiles = [...recent, ...savedFiles];
+    const uniqueFiles = allFiles.filter((file, index, self) => 
+      index === self.findIndex(f => f.name === file.name)
+    );
+    
+    setRecentFiles(uniqueFiles.slice(0, 10));
   };
 
   const loadPinnedFiles = () => {
@@ -341,7 +457,7 @@ const Home = () => {
             {recentFiles.slice(0, 6).map((file) => (
               <div
                 key={file.id}
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate('/dashboard', { state: { template: { name: file.name.replace('.pptx', ''), slides: file.slides } } })}
                 className={`cursor-pointer ${isDark ? 'bg-black' : 'bg-white'} rounded-xl border hover:shadow-lg transition-all duration-300 p-6 group`}
                 style={{ borderColor: '#F0A500' }}
               >

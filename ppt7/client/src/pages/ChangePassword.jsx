@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import api from '../utils/api';
 
 const ChangePassword = () => {
   const [currentPassword, setCurrentPassword] = useState('');
@@ -36,12 +37,31 @@ const ChangePassword = () => {
     if (!validateForm()) return;
     
     setLoading(true);
+    setErrors({});
     
-    setTimeout(() => {
-      alert('Password changed successfully!');
-      navigate('/dashboard');
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setErrors({ submit: 'You must be logged in to change password' });
+        setLoading(false);
+        return;
+      }
+
+      const response = await api.put('/auth/change-password', {
+        currentPassword,
+        newPassword
+      });
+      
+      if (response.data.success) {
+        alert('Password changed successfully!');
+        navigate('/dashboard');
+      }
+    } catch (err) {
+      const errorMsg = err.response?.data?.message || 'Failed to change password';
+      setErrors({ submit: errorMsg });
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -101,6 +121,12 @@ const ChangePassword = () => {
                 <p className="text-red-500 text-xs mt-1">{errors.confirmPassword}</p>
               )}
             </div>
+            
+            {errors.submit && (
+              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                {errors.submit}
+              </div>
+            )}
             
             <button
               type="submit"

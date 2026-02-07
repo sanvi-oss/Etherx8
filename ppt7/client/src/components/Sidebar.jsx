@@ -130,21 +130,19 @@ const Sidebar = () => {
                     {/* Title Preview */}
                     {slide.title && (
                       <div
-                        className="font-semibold truncate mb-1"
+                        className="font-semibold truncate mb-1 text-[10px]"
                         style={{ color: titleColor }}
-                      >
-                        {slide.title.replace(/<[^>]*>/g, '').substring(0, 20)}...
-                      </div>
+                        dangerouslySetInnerHTML={{ __html: slide.title.replace(/<[^>]*>/g, '') }}
+                      />
                     )}
 
                     {/* Content Preview */}
                     {slide.content && (
                       <div
-                        className="text-xs leading-tight"
+                        className="text-[9px] leading-tight line-clamp-2"
                         style={{ color: contentColor }}
-                      >
-                        {slide.content.replace(/<[^>]*>/g, '').substring(0, 40)}...
-                      </div>
+                        dangerouslySetInnerHTML={{ __html: slide.content.replace(/<[^>]*>/g, '') }}
+                      />
                     )}
 
                     {/* Elements Preview */}

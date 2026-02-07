@@ -47,7 +47,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
-  const { slides, currentSlide, setSlides, setCurrentSlide, presentationMeta, setPresentationMeta, updateSlide, renamePresentation, undo, redo, addSlide, deleteSlide } = usePresentation();
+  const { slides, currentSlide, setSlides, setCurrentSlide, presentationMeta, setPresentationMeta, updateSlide, renamePresentation, undo, redo, addSlide, deleteSlide, applyLayout: contextApplyLayout } = usePresentation();
   const [activePanel, setActivePanel] = useState(null);
   const [authFlow, setAuthFlow] = useState(localStorage.getItem('authFlow') || 'login');
   const [isSlideshow, setIsSlideshow] = useState(false);
@@ -238,8 +238,34 @@ const Dashboard = () => {
     const name = prompt('Save As filename (without extension):', presentationMeta.title || 'presentation')?.trim();
     if (name) {
       try {
+        // Save to local storage (for recent files)
+        const recent = JSON.parse(localStorage.getItem('recentFiles') || '[]');
+        const newFile = {
+          id: Date.now(),
+          name: name + '.pptx',
+          modified: new Date().toISOString(),
+          slides: slides,
+          title: name
+        };
+        
+        // Remove old entry if exists with same name
+        const filteredRecent = recent.filter(f => f.name !== newFile.name);
+        localStorage.setItem('recentFiles', JSON.stringify([newFile, ...filteredRecent].slice(0, 20)));
+        
+        // Also save to savedPresentations
+        const saved = JSON.parse(localStorage.getItem('savedPresentations') || '{}');
+        saved[name] = {
+          slides,
+          name,
+          timestamp: new Date().toISOString()
+        };
+        localStorage.setItem('savedPresentations', JSON.stringify(saved));
+        
+        // Export to PDF
         await exportPresentation(slides, 'pdf', name);
         setPresentationMeta({ ...presentationMeta, title: name, updatedAt: new Date().toISOString() });
+        
+        alert('Presentation saved successfully!');
       } catch (error) {
         console.error('Save failed:', error);
         alert('Failed to save presentation');
@@ -674,12 +700,7 @@ const Dashboard = () => {
               {/* Slides */}
               <div className="flex flex-col items-center">
                 <div className="flex items-center space-x-1">
-                  <button onClick={() => {
-                    saveToHistory();
-                    const currentSlideStyle = slides[currentSlide] || {};
-                    const newSlide = { id: Date.now(), title: `Slide ${slides.length + 1}`, content: 'Click to add content', background: currentSlideStyle.background || '#ffffff', textColor: currentSlideStyle.textColor || '#000000', layout: 'title-content', elements: [] };
-                    setSlides([...slides, newSlide]);
-                  }} className="flex flex-col items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-xs">
+                  <button onClick={() => addSlide('title-content')} className="flex flex-col items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-xs">
                     <svg className="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
                     New
                   </button>
@@ -855,35 +876,6 @@ const Dashboard = () => {
                   </button>
                 </div>
                 <span className="text-xs text-gray-500">Images</span>
-              </div>
-              
-              <div className="h-12 w-px bg-gray-300 dark:bg-gray-600"></div>
-              
-              {/* Illustrations */}
-              <div className="flex flex-col items-center">
-                <div className="flex items-center space-x-1">
-                  <button onClick={() => {
-                    const shapes = ['rectangle', 'circle', 'triangle', 'arrow'];
-                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
-                    const el = { id: Date.now(), type: 'shape', shapeType: shape, fill: '#F0A500', stroke: '#8a6d00', strokeWidth: 2, x: 200, y: 220, width: 160, height: 100 };
-                    const elems = slides[currentSlide]?.elements || [];
-                    updateSlide(currentSlide, { elements: [...elems, el] });
-                  }} className="flex flex-col items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-xs">
-                    <svg className="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-                    Shapes
-                  </button>
-                  <button onClick={() => {
-                    const icons = ['⭐', '❤️', '🎯', '💡', '🚀', '📊', '🔥', '✨'];
-                    const icon = icons[Math.floor(Math.random() * icons.length)];
-                    const el = { id: Date.now(), type: 'icon', content: icon, x: 260, y: 200, width: 48, height: 48, fontSize: 32 };
-                    const elems = slides[currentSlide]?.elements || [];
-                    updateSlide(currentSlide, { elements: [...elems, el] });
-                  }} className="flex flex-col items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-xs">
-                    <RiEmotionLine className="w-6 h-6 mb-1" />
-                    Icons
-                  </button>
-                </div>
-                <span className="text-xs text-gray-500">Illustrations</span>
               </div>
               
               <div className="h-12 w-px bg-gray-300 dark:bg-gray-600"></div>
@@ -1167,6 +1159,7 @@ const Dashboard = () => {
                     }));
                     setSlides(updatedSlides);
                     console.log(`Applied ${currentTransition} transition to all ${slides.length} slides`);
+                    alert(`Applied ${currentTransition} transition to all ${slides.length} slides`);
                   }
                 }} className="flex flex-col items-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-xs">
                   <svg className="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
